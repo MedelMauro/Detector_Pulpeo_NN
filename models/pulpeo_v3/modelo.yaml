@@ -1,0 +1,142 @@
+name: pulpeo_v3
+classes:
+- pulpeo
+- rebose_normal
+input_size: 224
+sample_fps: 5.0
+window_s: 4.0
+steps: 20
+embed_dim: 1280
+cnn_base: yolo11n-cls
+arch: conv1d
+temperature: 0.8249846491374634
+alarm:
+  on_threshold: 0.7
+  off_threshold: 0.4
+  on_delay_s: 0.8
+  off_delay_s: 10.0
+dataset:
+  carpeta: data\dataset\v3
+  etiquetas_sha256: e35e19247bcab5f7cd9c8a4102207f3cb5de2af09e69ce5b29720944b381495d
+  muestreo_fps: 5.0
+training:
+  cnn:
+    base: yolo11n-cls
+    epocas: 30
+    lote: 64
+    semilla: 0
+    dispositivo: '0'
+    seleccion: F2 de pulpeo por cuadro en validación
+    balance:
+      antes:
+        pulpeo: 8872
+        rebose_normal: 71344
+      despues:
+        pulpeo: 70976
+        rebose_normal: 71344
+    metricas_val:
+      epoch: 8.0
+      time: 1687.64
+      train/loss: 0.08714
+      metrics/accuracy_top1: 0.97976
+      metrics/accuracy_top5: 1.0
+      val/loss: 0.05925
+      metrics/fbeta_pulpeo: 0.94271
+      lr/pg0: 0.02307
+      lr/pg1: 0.00769
+      lr/pg2: 0.02307
+      lr/pg3: 0.00769
+      lr/pg4: 0.02307
+      lr/pg5: 0.00769
+      lr/pg6: 0.02307
+      lr/pg7: 0.00769
+  temporal:
+    arquitectura: conv1d
+    oculta: 64
+    perdida: ponderada
+    beta: 2.0
+    semilla: 0
+    epocas: 10
+    mejor_epoca: 2
+    mejor_val: 0.9539672925499697
+    criterio: F2 pulpeo
+    dispositivo: cuda
+    d: 1280
+    ventanas:
+      validacion: 25763
+      reserva: 13036
+      entrenamiento: 79912
+      prueba: 24819
+      excluido: 604
+    pesos_clase:
+      pulpeo: 4.519
+      rebose_normal: 0.562
+    historial:
+    - epoca: 1
+      perdida: 0.08812831174425609
+      val: 0.9515501274996645
+      perdida_val: 0.07126274704933167
+    - epoca: 2
+      perdida: 0.05172222745981016
+      val: 0.9539672925499697
+      perdida_val: 0.07623273879289627
+    - epoca: 3
+      perdida: 0.04514954183412894
+      val: 0.9424994979583639
+      perdida_val: 0.10263151675462723
+    - epoca: 4
+      perdida: 0.041280581057948094
+      val: 0.9516738660907129
+      perdida_val: 0.07408904284238815
+    - epoca: 5
+      perdida: 0.03897080306940483
+      val: 0.9476904457742218
+      perdida_val: 0.0752759501338005
+    - epoca: 6
+      perdida: 0.03668641299289028
+      val: 0.9359821910415544
+      perdida_val: 0.102644182741642
+    - epoca: 7
+      perdida: 0.036667015562381264
+      val: 0.9455529252620899
+      perdida_val: 0.0851881131529808
+    - epoca: 8
+      perdida: 0.03350454119564338
+      val: 0.9481312487418642
+      perdida_val: 0.08768263459205627
+    - epoca: 9
+      perdida: 0.03178500742011465
+      val: 0.9427700643413478
+      perdida_val: 0.1108899638056755
+    - epoca: 10
+      perdida: 0.03172534777099353
+      val: 0.9488459981104063
+      perdida_val: 0.08587265759706497
+    temperatura: 0.8249846491374634
+    alarma:
+      on_threshold: 0.7
+      off_threshold: 0.4
+      on_delay_s: 0.4
+      off_delay_s: 10.0
+    ece_val:
+      antes: 0.01704418047480342
+      despues: 0.01068837201911219
+    notas: []
+    margen_transicion_s: 0.0
+export:
+  formato: OpenVINO IR (pesos FP32)
+  openvino: 2026.4.1-22982-e213a147257-releases/2026/4
+  precision_inferencia: f32
+  paridad:
+    muestras: 32
+    f32:
+      cnn_rasgos_max_abs: 3.0994415283203125e-06
+      cnn_logits_max_abs: 4.291534423828125e-06
+      temporal_logits_max_abs: 3.814697265625e-06
+      misma_clase_cnn: true
+    bf16:
+      cnn_rasgos_max_abs: 0.08117938041687012
+      cnn_logits_max_abs: 0.04689598083496094
+      temporal_logits_max_abs: 0.010958194732666016
+      misma_clase_cnn: true
+created_utc: '2026-11-29T21:50:02+00:00'

@@ -5,7 +5,7 @@ name: C1
 enabled: true
 source:
   type: file
-  uri: data/particiones/validacion/C1_20261123_232249_clip002.avi
+  uri: muestras/cam4_20261125_211716_clip003_muestra.avi
   fps:
     expected: 10.0
     min_valid: 2.0

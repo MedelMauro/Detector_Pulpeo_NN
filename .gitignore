@@ -4,13 +4,14 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 build/
-dist/
+/dist/
 .pytest_cache/
 .ruff_cache/
 
-# Datos de planta y modelos entrenados (no se versionan)
+# Datos de planta y modelos entrenados (no se versionan), salvo el modelo final exportado
 data/
-models/
+models/*
+!models/pulpeo_v3/
 mlruns/
 logs/
 
@@ -18,9 +19,8 @@ logs/
 .env
 *.env
 
-# Frontend
+# Frontend (el panel compilado, web/dist, sí se incluye para no requerir Node.js)
 web/node_modules/
-web/dist/
 
 # Editor / sistema
 .vscode/

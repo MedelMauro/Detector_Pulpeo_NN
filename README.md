@@ -30,40 +30,46 @@ El entrenamiento se hace con PyTorch en un equipo con GPU. En operación, el mod
 | `tests/` | Pruebas de las partes críticas: marcas de tiempo, etiquetas, reparto, detección y métricas |
 | `docs/entrenamiento.md` | Procedimiento de entrenamiento, ajuste de parámetros y selección del modelo, con sus resultados |
 
-Los videos (`data/`) y los modelos entrenados (`models/`) no se versionan, porque son datos de la planta.
+Los videos de la planta (`data/`) no se versionan. Se incluyen solo un video de prueba (`muestras/`) y el modelo final exportado (`models/pulpeo_v3/`).
 
-## Instalación (Windows 11, Python 3.11)
+## Cómo ver el resultado (Windows 11, Python 3.11)
+
+El repositorio incluye todo lo necesario para ver la detección funcionando:
+
+- un video de prueba de 7 minutos (`muestras/`): los primeros 7 minutos de un video de la partición de validación, cortados sin recomprimir;
+- el modelo final ya exportado (`models/pulpeo_v3/`);
+- el panel web ya compilado (`web/dist/`).
 
 ```powershell
+git clone -b Entregable https://github.com/MedelMauro/Detector_Pulpeo_NN.git
+cd Detector_Pulpeo_NN
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev,infer]"          # aplicación y pruebas
-cd web; npm ci; npm run build; cd ..    # panel web
+pip install -e ".[dev,infer]"
+pulpeo serve
 ```
 
-Para entrenar, primero se instala PyTorch con CUDA y luego el grupo `train`:
+Luego se abre http://127.0.0.1:8000 en el navegador. La cámara de ejemplo (`config/cameras/C1.yaml`) reproduce el video de prueba, y bajo la imagen se ve la clase detectada con su probabilidad. Durante un pulpeo aparece la alarma «PULPEO» y el evento queda registrado en el panel de eventos de la derecha. Los primeros 2 min 33 s tienen 14 pulpeos y el resto es rebose normal. Las etiquetas, para comparar, están en `muestras/cam4_20261125_211716_clip003_muestra.etiquetas.csv`. Es un video de la partición de validación: el modelo no lo usó para entrenar.
+
+Los resúmenes de la evaluación del modelo están en `models/pulpeo_v3/resultados/`. La guía completa del panel (agregar cámaras, dibujar la ROI, revisar eventos, etiquetar) está en [COMO_EJECUTAR.md](COMO_EJECUTAR.md). Para modificar el panel web se necesita Node.js: `cd web; npm ci; npm run build`.
+
+## Entrenamiento
+
+El procedimiento completo, con las decisiones y los resultados, está en [docs/entrenamiento.md](docs/entrenamiento.md).
+
+Las dependencias de entrenamiento se instalan aparte, primero PyTorch con CUDA y luego el grupo `train`:
 
 ```powershell
 pip install "torch==2.14.1+cu130" "torchvision==0.29.1+cu130" --index-url https://download.pytorch.org/whl/cu130
 pip install -e ".[train]"
 ```
 
-## Uso
-
-```powershell
-pulpeo serve                 # panel en http://127.0.0.1:8000
-```
-
-En el panel se agregan las cámaras (RTSP, MJPEG o archivo de video) y se dibuja la ROI de cada celda. El modelo que se usa se indica en `config/app.yaml` (`detection.model_dir`). La guía completa de uso está en [COMO_EJECUTAR.md](COMO_EJECUTAR.md).
-
-## Entrenamiento
-
-El procedimiento completo, con las decisiones y los resultados, está en [docs/entrenamiento.md](docs/entrenamiento.md). En resumen:
+Pasos, con los videos etiquetados en `data/`:
 
 ```powershell
 pulpeo dataset validate                                   # revisa las etiquetas
 pulpeo dataset distribute --aplicar                       # reparte los videos 60/20/20
-pulpeo dataset extract --out data/dataset/v3 --fps 5 --guard 0
+pulpeo dataset extract --out data/dataset/v3 --fps 5 --guard 0 --roi-camara cam1=C1 --roi-camara cam4=C1
 pulpeo dataset split data/dataset/v3 --block carpeta --margin 60
 python scripts/exp_e6_protocolo.py --data data/dataset/v3 --model models/pulpeo_v3 --arch conv1d
 python scripts/exp_e6_protocolo.py --data data/dataset/v3 --model models/pulpeo_v3 --arch conv1d --desde comparacion --final
