@@ -1,0 +1,10 @@
+# Normalizar finales de línea en el repositorio
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.mp4 binary
+*.avi binary
+*.bin binary
+*.pt binary

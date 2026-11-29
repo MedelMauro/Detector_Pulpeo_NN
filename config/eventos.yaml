@@ -1,0 +1,16 @@
+# Registro de eventos de pulpeo.
+# Lo edita el panel (Eventos → Configuración); se aplica en caliente.
+enabled: true
+dir: data/eventos
+pre_s: 5.0
+post_s: 5.0
+max_event_s: 60.0
+fps_max: 10.0
+jpeg_quality: 90
+save_uncertain: true
+uncertain_threshold: 0.7
+manual_s: 10.0
+include_file_sources: true
+max_size_gb: 5.0
+when_full: detener
+protect_validated: true

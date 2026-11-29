@@ -1,0 +1,18 @@
+# Ajustes globales del servidor. Los cambios se aplican al reiniciar `pulpeo serve`.
+
+features:
+  # Medición de la velocidad de rebose (objetivo opcional). Está desactivada en esta etapa
+  # para concentrarse en la detección de pulpeo; basta con poner `true` para activarla.
+  measurement: false
+  detection: true      # detección de pulpeo (red por cuadro + modelo temporal)
+  labeling: true       # vista de etiquetado en el panel
+
+detection:
+  model_dir: models/pulpeo_v3   # carpeta del modelo exportado (pulpeo model export)
+  precision: f32                # f32 (igual a PyTorch) o bf16 (más rápido, menos exacto)
+
+labeling:
+  clips_dir: data                     # videos (las etiquetas quedan junto a cada video)
+  cache_dir: data/.cache/etiquetado   # cuadros reducidos y miniaturas (se puede borrar)
+  proxy_width: 960                    # ancho de los cuadros al etiquetar [px]
+  thumb_step_s: 1.0                   # una miniatura por segundo

@@ -1,0 +1,95 @@
+# Configuración de cámara (esquema: src/pulpeo/core/config.py).
+# Las credenciales van como ${VARIABLE} de entorno, nunca escritas aquí.
+camera_id: C1
+name: C1
+enabled: true
+source:
+  type: file
+  uri: data/particiones/validacion/C1_20261123_232249_clip002.avi
+  fps:
+    expected: 10.0
+    min_valid: 2.0
+    max_process: null
+  stale_timeout_s: 5.0
+  open_timeout_s: 10.0
+  mjpeg_backend: http
+  pacing: realtime
+  loop: true
+  timestamps:
+    mode: sanitized
+    max_gap_ms: 1000.0
+    max_gap_factor: null
+    nominal_fps: null
+calibration:
+  version: 1
+  updated_at: '2026-11-29T19:44:51.874520Z'
+  image_size: [640, 480]
+  roi_polygon:
+  - [155.850144092219, 2.076921160378377]
+  - [107.89625360230546, 34.38458365515313]
+  - [74.69740634005763, 74.0768547201621]
+  - [54.409221902017286, 122.0768104266846]
+  - [34.12103746397694, 179.30752684599986]
+  - [30.432276657060516, 236.53824326531515]
+  - [34.12103746397694, 280.8458946867205]
+  - [46.10951008645533, 327.92277432196374]
+  - [61.78674351585014, 351.92275217522496]
+  - [146.62824207492795, 362.07658895929706]
+  - [262.8242074927954, 361.15351288801776]
+  - [366.1095100864553, 360.2304368167385]
+  - [478.6167146974063, 358.3842846741799]
+  - [542.2478386167146, 357.4612086029007]
+  - [572.6801152737752, 350.0766000326664]
+  - [592.0461095100864, 319.61508968045024]
+  - [602.1902017291065, 242.07669969299084]
+  - [592.9682997118155, 176.53829863216203]
+  - [567.1469740634005, 117.46143007028822]
+  - [534.8703170028818, 65.7691700786486]
+  - [490.6051873198847, 24.230746871081063]
+  - [455.5619596541786, 2.9999972316576553]
+  velocity_polygon: []
+  lip_polyline: []
+  lip_reference: false
+  zone_name: Zona 1
+  extra_zones: []
+  flow_angle_deg: null
+  scale_method: null
+  scale_refs: []
+  mm_per_px: null
+  mm_per_px_cv: null
+  scale_note: null
+analysis:
+  velocity_method: fase+farneback
+  segmentation:
+    border_polarity: brillante
+    proc_width: 640
+    clahe_clip: 2.0
+    blur_sigma: 1.5
+    border_kernel: 7
+    border_percentile: 80.0
+    seed_min_distance: 3.0
+    min_diameter_px: 4.0
+    max_diameter_px: 400.0
+    track_mode: plantilla
+    track_min_corr: 0.6
+    track_gate: 0.6
+    track_max_area_ratio: 2.5
+  velocity_window_s: 2.0
+  velocity_proc_width: 480
+  velocity_reference: labio
+  lip:
+    band_px: 12.0
+    approach_px: 40.0
+    min_crossing_fraction: 0.1
+    segment_px: 40.0
+    min_contrast: 12.0
+    min_alignment: 0.55
+    position_tol_px: 4.0
+    ref_min_corr: 0.8
+    visible_threshold: 0.8
+    release_threshold: 0.6
+    on_delay_s: 2.0
+    off_delay_s: 2.0
+    sunk_after_s: 10.0
+  min_velocity_fps: 25.0
+  velocity_positive_only: false

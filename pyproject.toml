@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulpeo"
+version = "0.6.0"
+description = "Detección de pulpeo y velocidad de rebose mediante visión artificial"
+readme = "README.md"
+requires-python = "==3.11.*"
+authors = [{ name = "Mauricio Andrés Medel Moya" }]
+dependencies = [
+    "numpy>=1.26,<3",
+    "opencv-python>=4.10",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "fastapi>=0.142",
+    "uvicorn[standard]>=0.54",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "matplotlib>=3.8",  # figuras de la tesis (scripts/)
+    "httpx>=0.28",  # cliente de pruebas de la API (TestClient)
+]
+# Inferencia de los modelos de pulpeo en operación: solo el runtime de OpenVINO.
+infer = [
+    "openvino==2026.4.1",
+]
+# Entrenamiento en el equipo de desarrollo. PyTorch con CUDA se instala
+# antes desde su índice: pip install "torch==2.14.1+cu130" "torchvision==0.29.1+cu130"
+#   --index-url https://download.pytorch.org/whl/cu130
+train = [
+    "torch==2.14.1",
+    "torchvision==0.29.1",
+    "ultralytics==8.4.208",
+    "openvino==2026.4.1",
+    "mlflow==3.18.0",
+    "scikit-learn==1.9.1",  # modelos clásicos de comparación
+    "scipy==1.17.1",  # prueba binomial, rangos
+]
+
+[project.scripts]
+pulpeo = "pulpeo.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: requiere ffmpeg y MediaMTX (scripts/setup_tools.ps1)",
+]
+filterwarnings = [
+    # Aviso de Starlette sobre httpx en el cliente de pruebas; no afecta a la aplicación.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
