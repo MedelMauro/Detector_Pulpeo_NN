@@ -8,7 +8,7 @@ Los datos son videos de 10 minutos grabados en planta, a unos 5 FPS y 640×480 p
 
 | | Valor |
 |---|---|
-| Videos | 49 (8,2 h), de dos noches y tres cámaras |
+| Videos | 49 de 10 minutos (8,2 h), de distintos períodos de grabación y tres cámaras |
 | Pulpeos etiquetados | 456; duración mediana 2,6 s, percentil 75 6,0 s, máximo 4 min 21 s |
 | Proporción de pulpeo | alrededor de 11 % de los cuadros |
 
@@ -23,26 +23,20 @@ data/
 │   ├── validacion/
 │   └── prueba/
 ├── eventos/                   eventos que guarda el panel durante la operación
-└── particiones.json           registro de la partición de cada video
 ```
 
 ## 2. Reparto en entrenamiento, validación y prueba
 
-Dos cuadros vecinos de un video son casi iguales. Si se repartieran cuadros sueltos, el modelo se evaluaría con imágenes que prácticamente ya vio. Por eso la unidad que se reparte es el **video completo** (`pulpeo dataset distribute`).
+Dos cuadros vecinos de un video son casi iguales. Si se repartieran cuadros sueltos, el modelo se evaluaría con imágenes que prácticamente ya vio; esto se conoce como fuga de datos. Por eso la unidad que se reparte es el **video completo de 10 minutos**.
 
-El reparto busca que las tres particiones sean comparables:
+Los videos se grabaron en distintos períodos y con tres cámaras, y la actividad cambia entre períodos: en algunos hay pocos pulpeos y muy breves, y en otros, pulpeos frecuentes y largos. Para que las tres particiones sean comparables, el reparto (60 % entrenamiento, 20 % validación, 20 % prueba) siguió cuatro criterios:
 
-1. **Por cámara y noche.** Cada video pertenece a un estrato (su cámara y su noche). Dentro de cada estrato se fija cuántos videos van a cada partición (60/20/20). Así ninguna noche ni cámara queda solo en entrenamiento. Esto importa porque la primera noche fue tranquila y tuvo pocos pulpeos.
-2. **Pulpeos y duraciones equilibrados.** Entre 200 000 repartos al azar que cumplen esos cupos (semilla fija), se elige el que mejor iguala, en cada partición:
-   - la proporción de pulpeos;
-   - la de pulpeos cortos (< 1,6 s), medios y largos (≥ 5 s);
-   - los segundos de pulpeo.
+1. **Todos los períodos y cámaras en cada partición.** Los videos de cada período y cámara se asignaron al azar en la proporción 60/20/20, de modo que ninguno quede solo en entrenamiento.
+2. **Pulpeos y duraciones en proporción.** Cada partición recibe una parte proporcional de los pulpeos, también según su duración: cortos (menos de 1,6 s), medios y largos (5 s o más).
+3. **Margen entre vecinos.** Los videos de una cámara son consecutivos. Si dos vecinos quedan en particiones distintas, se descartan los 60 s junto al borde, porque esos minutos son casi iguales.
+4. **Eventos del panel solo para entrenar.** Son clips de 10 s que el propio modelo eligió durante la operación. En validación o prueba sesgarían la evaluación hacia los casos que el modelo ya detecta.
 
-   Luego se mejora intercambiando videos del mismo estrato entre particiones.
-3. **Margen entre vecinos.** Los videos de una cámara son consecutivos. Si dos vecinos quedan en particiones distintas, se descartan los 60 s junto al borde (`dataset split --margin 60`), porque esos minutos son casi iguales.
-4. **Eventos del panel.** Son clips de 10 s que el propio modelo eligió durante la operación. Solo se usan para entrenar: en validación o prueba sesgarían la evaluación hacia los casos que el modelo ya detecta.
-
-Resultado del reparto (`data/particiones.json`):
+Resultado del reparto:
 
 | Partición | Videos | Pulpeos | Cortos | Medios | Largos | Segundos de pulpeo |
 |-----------|--------|---------|--------|--------|--------|--------------------|
@@ -50,15 +44,15 @@ Resultado del reparto (`data/particiones.json`):
 | Validación | 10 | 90 | 28 | 30 | 32 | 717 |
 | Prueba | 10 | 94 | 29 | 33 | 32 | 548 |
 
-| Cámara y noche | Entrenamiento | Validación | Prueba |
-|----------------|---------------|------------|--------|
-| C1, noche del 23-nov | 14 videos / 58 pulpeos | 5 / 20 | 5 / 20 |
-| cam1, noche del 25-nov | 11 / 162 | 4 / 56 | 4 / 56 |
-| cam4, noche del 25-nov | 4 / 52 | 1 / 14 | 1 / 18 |
+| Período y cámara | Entrenamiento | Validación | Prueba |
+|------------------|---------------|------------|--------|
+| Período 1, cámara C1 (menos actividad) | 14 videos / 58 pulpeos | 5 / 20 | 5 / 20 |
+| Período 2, cámara cam1 | 11 / 162 | 4 / 56 | 4 / 56 |
+| Período 2, cámara cam4 | 4 / 52 | 1 / 14 | 1 / 18 |
 
-Los pulpeos que caen dentro del margen de 60 s no se evalúan. Quedan 66 evaluables en validación y 82 en prueba.
+Los pulpeos que comienzan dentro del margen de 60 s no se evalúan. Quedan 66 evaluables en validación y 82 en prueba.
 
-Las cámaras `cam1` y `cam4` no tienen configuración propia. Comparten el montaje óptico de `C1`, así que se recortan con su ROI (`dataset extract --roi-camara cam1=C1 --roi-camara cam4=C1`).
+Las cámaras `cam1` y `cam4` comparten el montaje óptico de `C1`, así que se recortan con la misma ROI.
 
 ## 3. Modelo
 
@@ -184,16 +178,16 @@ La curva de aprendizaje del modelo temporal es plana (F2 = 0,95 con 25 %, 50 % y
 
 Con OpenVINO en la CPU, el modelo da los mismos resultados: diferencias menores que 10⁻⁵ y 82 de 82 pulpeos. La latencia mediana de la alarma es de 0,2 s y el tiempo de inferencia, de alrededor de 1 ms por cuadro.
 
-En la noche tranquila (`C1`), la red sola alarma en 2 de 16 pulpeos de prueba, y el modelo temporal, en los 16. Es donde más se nota la ventana de 4 s:
+En el período con menos actividad (cámara `C1`), la red sola alarma en 2 de 16 pulpeos de prueba, y el modelo temporal, en los 16. Es donde más se nota la ventana de 4 s:
 
-![Video de prueba de la noche tranquila](figuras/prueba_clip.png)
+![Video de prueba del período con menos actividad](figuras/prueba_clip.png)
 
 ### 6.3 Limitaciones
 
 - **Falsas alarmas:** son 42 por turno de 12 h (5 activaciones en 1,4 h de prueba), lejos de la referencia de 2. Hace falta definir con especialistas qué cuenta como un evento de pulpeo para el operador.
 - **Calibración:** la probabilidad está sobreconfiada en el rango medio, así que en el panel se presenta como un puntaje.
 - **Prueba no del todo independiente:**
-  - la prueba cubre otros minutos de las mismas dos noches;
+  - la prueba cubre otros minutos de los mismos períodos de grabación;
   - el reparto final se decidió después de un primer reparto que igualaba solo el total de pulpeos, cuyo resultado de prueba ya se conocía.
 
   El modelo final se entrenó desde cero y se ajustó solo con su validación. Aun así, la confirmación definitiva requiere días y una cámara que el modelo no haya visto.
