@@ -52,7 +52,7 @@ where = ["src"]
 testpaths = ["tests"]
 addopts = "-ra"
 markers = [
-    "integration: requiere ffmpeg y MediaMTX (scripts/setup_tools.ps1)",
+    "integration: requiere ffmpeg y MediaMTX",
 ]
 filterwarnings = [
     # Aviso de Starlette sobre httpx en el cliente de pruebas; no afecta a la aplicación.
